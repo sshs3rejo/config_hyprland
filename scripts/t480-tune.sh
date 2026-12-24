@@ -24,22 +24,23 @@ echo "==> 2/4 Instalando throttled, intel-media-driver e libva-utils"
 pacman -S --needed --noconfirm throttled intel-media-driver libva-utils
 systemctl enable --now throttled.service
 
-echo "==> 3/4 Configurando limite de carga das baterias (55%-60%)"
+echo "==> 3/4 Configurando limite de carga das baterias (60%-80%)"
 cat > /etc/systemd/system/thinkpad-battery-threshold.service <<'EOF'
 [Unit]
-Description=ThinkPad battery charge thresholds (55-60%%)
+Description=ThinkPad battery charge thresholds (60-80%%)
 After=multi-user.target
 
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStart=/usr/bin/sh -c 'set -eu; for b in /sys/class/power_supply/BAT*; do [ -e "$b/charge_control_start_threshold" ] && [ -e "$b/charge_control_end_threshold" ] || continue; echo 0 > "$b/charge_control_start_threshold"; echo 60 > "$b/charge_control_end_threshold"; echo 55 > "$b/charge_control_start_threshold"; done'
+ExecStart=/usr/bin/sh -c 'set -eu; for b in /sys/class/power_supply/BAT*; do [ -e "$b/charge_control_start_threshold" ] && [ -e "$b/charge_control_end_threshold" ] || continue; echo 0 > "$b/charge_control_start_threshold"; echo 80 > "$b/charge_control_end_threshold"; echo 60 > "$b/charge_control_start_threshold"; done'
 
 [Install]
 WantedBy=multi-user.target
 EOF
 systemctl daemon-reload
-systemctl enable --now thinkpad-battery-threshold.service
+systemctl enable thinkpad-battery-threshold.service
+systemctl restart thinkpad-battery-threshold.service
 
 echo "==> 4/4 Configurando scx_loader (scx_bpfland / Auto)"
 if command -v scx_bpfland >/dev/null 2>&1 && [ -f /usr/lib/systemd/system/scx_loader.service ]; then
